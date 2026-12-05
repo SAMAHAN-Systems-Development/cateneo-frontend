@@ -3,6 +3,7 @@
 import { cloneElement, useState } from "react";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { MALE_SVG, FEMALE_SVG, COLOR_MAP } from "@/lib/kittenean-card-config";
+import { formatEnumLabel } from "@/lib/format-label";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import {
   Popover,
@@ -256,7 +257,7 @@ function CateneanCard({
               className="text-[21.79px] text-cateneo-darkbrown max-w-[220px] leading-none line-clamp-1"
               style={{ fontSize: responsiveClamp(13.5, 21.79) }}
             >
-              {location}
+              {formatEnumLabel(location)}
             </p>
           </div>
 
@@ -306,9 +307,9 @@ function CateneanCard({
             <p
               className="min-w-0 flex-1 text-[21.79px] text-cateneo-darkbrown truncate"
               style={{ fontSize: responsiveClamp(13.5, 21.79) }}
-              title={healthStatus}
+              title={formatEnumLabel(healthStatus)}
             >
-              {healthStatus}
+              {formatEnumLabel(healthStatus)}
             </p>
           </div>
 

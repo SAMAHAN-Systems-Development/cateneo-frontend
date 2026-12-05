@@ -7,6 +7,7 @@ import { useWatch, type UseFormReturn } from "react-hook-form";
 import { CalendarIcon, Plus, Upload } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { formatEnumLabel } from "@/lib/format-label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -341,7 +342,7 @@ export default function AddCatForm({
                                 : "text-cateneo-darkbrown hover:bg-cateneo-orange/20",
                             )}
                           >
-                            {option}
+                            {formatEnumLabel(option)}
                           </button>
                         );
                       })}
@@ -379,7 +380,7 @@ export default function AddCatForm({
                                 : "bg-cateneo-white text-cateneo-darkbrown hover:bg-cateneo-orange/20",
                             )}
                           >
-                            {option}
+                            {formatEnumLabel(option)}
                           </button>
                         );
                       })}
@@ -715,7 +716,7 @@ function SelectField({
                   const value =
                     typeof option === "string" ? option : option.value;
                   const optionLabel =
-                    typeof option === "string" ? option : option.label;
+                    typeof option === "string" ? formatEnumLabel(option) : option.label;
 
                   return (
                     <SelectItem

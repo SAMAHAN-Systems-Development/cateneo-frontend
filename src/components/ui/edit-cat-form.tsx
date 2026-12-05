@@ -12,6 +12,7 @@ import {
   useGetEligbleMothers,
 } from "@/client/queries/cat-queries";
 import { cn } from "@/lib/utils";
+import { formatEnumLabel } from "@/lib/format-label";
 import { normalizeCatStatus } from "@/lib/cat-form-mappers";
 import { formatCatStatus } from "@/lib/cat-status-display";
 import { Button } from "@/components/ui/button";
@@ -553,7 +554,7 @@ export default function EditCatForm({
                                 : "text-cateneo-darkbrown hover:bg-cateneo-orange/20",
                             )}
                           >
-                            {option}
+                            {formatEnumLabel(option)}
                           </button>
                         );
                       })}
@@ -591,7 +592,7 @@ export default function EditCatForm({
                                 : "bg-cateneo-white text-cateneo-darkbrown hover:bg-cateneo-orange/20",
                             )}
                           >
-                            {option}
+                            {formatEnumLabel(option)}
                           </button>
                         );
                       })}
@@ -842,7 +843,7 @@ function SelectField({
                   const value =
                     typeof option === "string" ? option : option.value;
                   const optionLabel =
-                    typeof option === "string" ? option : option.label;
+                    typeof option === "string" ? formatEnumLabel(option) : option.label;
 
                   return (
                     <SelectItem

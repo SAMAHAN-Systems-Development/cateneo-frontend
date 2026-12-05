@@ -1,9 +1,16 @@
 "use client";
 
 import { cloneElement, useState } from "react";
+import type * as React from "react";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { MALE_SVG, FEMALE_SVG, COLOR_MAP } from "@/lib/kittenean-card-config";
 import { formatEnumLabel } from "@/lib/format-label";
+import { CatDetailsModal } from "@/components/ui/cat-details-modal";
+import {
+  formatVitaminSummary,
+  getVitaminInfo,
+  toVitaminList,
+} from "@/lib/vitamin-info";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import {
   Popover,
@@ -23,24 +30,20 @@ export type CatProps = {
   svgColor: "white" | "darkbrown" | "lightbrown" | "orange" | "black" | "gray";
   onEdit?: () => void;
   onDelete?: () => void;
+  /** Opens the full details view when the card is clicked. */
+  onView?: () => void;
 };
 
-const VITAMIN_DICTIONARY: Record<string, string> = {
-  "LC-Vit":
-    "LC-Vit (or LC-Vit Plus) for cats is a popular, over-the-counter multivitamin syrup designed to boost immunity, increase appetite, and treat vitamin deficiencies during stress or illness.",
-  "Nutri-Plus Gel":
-    "Nutri-Plus Gel is a fast-acting energy supplement and nutritional support for growing, active, or recovering cats.",
+const getMedicineDescriptions = (medicineString: string | null) => {
+  const vitamins = toVitaminList(medicineString);
+  if (vitamins.length === 0) {
+    return [{ label: "None", description: "No medicine assigned." }];
+  }
+  return vitamins.map((vitamin) => getVitaminInfo(vitamin));
 };
 
-const getMedicineDescriptions = (medicineString: string | null): string[] => {
-  if (!medicineString) return ["No medicine assigned."];
-  const matches: string[] = [];
-  Object.entries(VITAMIN_DICTIONARY).forEach(([key, description]) => {
-    if (medicineString.toLowerCase().includes(key.toLowerCase())) {
-      matches.push(description);
-    }
-  });
-  return matches.length > 0 ? matches : [medicineString];
+const stopPropagation = (event: React.SyntheticEvent) => {
+  event.stopPropagation();
 };
 
 const responsiveClamp = (min: number, max: number) =>
@@ -60,9 +63,12 @@ function CateneanCard({
   svgColor,
   onEdit,
   onDelete,
+  onView,
 }: CatProps) {
   const [medicineIsOpen, setMedicineIsOpen] = useState(false);
   const [actionsIsOpen, setActionsIsOpen] = useState(false);
+  const [detailsIsOpen, setDetailsIsOpen] = useState(false);
+  const handleView = onView ?? (() => setDetailsIsOpen(true));
 
   const genderIcon =
     sex === "male"
@@ -80,12 +86,24 @@ function CateneanCard({
         });
 
   return (
+    <>
     <Card
-      className="flex self-stretch bg-cateneo-white border-[2px] rounded-[17.41px] relative pt-[22.29px] pb-[17.5px] border-[#83491B] max-[640px]:!w-[calc(100vw-2rem)] max-[640px]:max-w-[360px] max-[640px]:!min-h-0 max-[640px]:max-h-[175.5px]"
+      className={`flex self-stretch bg-cateneo-white border-[2px] rounded-[17.41px] relative pt-[22.29px] pb-[17.5px] border-[#83491B] max-[640px]:!w-[calc(100vw-2rem)] max-[640px]:max-w-[360px] max-[640px]:!min-h-0 max-[640px]:max-h-[175.5px] cursor-pointer transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cateneo-orange/40`}
       style={{
         width: responsiveClamp(282, 297.36),
         minHeight: CATENEAN_MIN_HEIGHT,
       }}
+      onClick={handleView}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          handleView();
+        }
+      }}
+      role="button"
+      tabIndex={0}
+      aria-label={`View details for ${catName}`}
     >
       {/* ── Actions popover ── */}
       {(onEdit || onDelete) && (
@@ -95,6 +113,8 @@ function CateneanCard({
             type="button"
             className="absolute top-4 right-4 p-2 rounded-full hover:bg-cateneo-lightbrown/10 transition-colors z-10"
             aria-label="Open card actions"
+              onClick={stopPropagation}
+              onKeyDown={stopPropagation}
           >
             <svg
               width="20"
@@ -111,6 +131,7 @@ function CateneanCard({
         </PopoverTrigger>
         <PopoverContent
           align="end"
+          onClick={stopPropagation}
           sideOffset={8}
           className="w-[190px] rounded-[24px] border-2 border-[#83491B] bg-[#e8e4d8] p-3 font-gaegu text-[#83491B]"
         >
@@ -330,11 +351,16 @@ function CateneanCard({
               className="text-[21.79px] text-cateneo-darkbrown truncate max-w-[220px]"
               style={{ fontSize: responsiveClamp(13.5, 21.79) }}
             >
-              {medicine ?? "💊 N/A"}
+              {formatVitaminSummary(medicine) ?? "None"}
             </p>
             <Popover open={medicineIsOpen} onOpenChange={setMedicineIsOpen}>
               <PopoverTrigger asChild>
-                <button>
+                <button
+                  type="button"
+                  aria-label="Show medicine details"
+                  onClick={stopPropagation}
+                  onKeyDown={stopPropagation}
+                >
                   <svg
                     style={{
                       width: responsiveClamp(10.36, 16),
@@ -359,6 +385,7 @@ function CateneanCard({
                 alignOffset={-12}
                 sideOffset={8}
                 className="bg-cateneo-lightbrown flex flex-col gap-2"
+                onClick={stopPropagation}
                 style={{ width: responsiveClamp(172, 207) }}
               >
                 <PopoverPrimitive.Arrow
@@ -367,13 +394,14 @@ function CateneanCard({
                   fill="#BF7900"
                   style={{ strokeWidth: 1 }}
                 />
-                {getMedicineDescriptions(medicine).map((desc, idx) => (
+                {getMedicineDescriptions(medicine).map((info) => (
                   <p
-                    key={idx}
+                    key={info.label}
                     className="font-gaegu text-cateneo-white leading-tight"
                     style={{ fontSize: responsiveClamp(13.5, 16) }}
                   >
-                    {desc}
+                    <span className="font-bold">{info.label}:</span>{" "}
+                    {info.description}
                   </p>
                 ))}
               </PopoverContent>
@@ -421,6 +449,22 @@ function CateneanCard({
         <path d="M23.1027 37.1277C26.7787 38.1127 30.4598 36.2945 31.3247 33.0667C32.1896 29.8389 29.9108 26.4237 26.2348 25.4387C22.5588 24.4538 18.8776 26.2719 18.0127 29.4997C17.1479 32.7276 19.4267 36.1427 23.1027 37.1277Z" fill="#83491B" />
       </svg>
     </Card>
+    {detailsIsOpen ? (
+      <CatDetailsModal
+        cat={{
+          name: catName,
+          imageUrl,
+          sex,
+          location,
+          colors: color,
+          healthStatus,
+          vitamins: medicine,
+          personality,
+        }}
+        onClose={() => setDetailsIsOpen(false)}
+      />
+    ) : null}
+    </>
   );
 }
 

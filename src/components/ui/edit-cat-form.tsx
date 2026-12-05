@@ -527,7 +527,7 @@ export default function EditCatForm({
               form={form}
               name="location"
               label="Location"
-              placeholder="Lorem Ipsum"
+              placeholder="Select location"
               options={locationSelectOptions}
             />
 
@@ -611,7 +611,7 @@ export default function EditCatForm({
                   <FormControl>
                     <textarea
                       {...field}
-                      placeholder="Lorem Ipsum"
+                      placeholder="Describe the cat's personality (e.g. shy but sweet, loves belly rubs)"
                       rows={3}
                       className={cn(
                         fieldControlClass,

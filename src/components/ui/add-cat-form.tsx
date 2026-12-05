@@ -308,7 +308,7 @@ export default function AddCatForm({
               form={form}
               name="adoptionStatus"
               label="Adoption Status"
-              placeholder="Lorem Ipsum"
+              placeholder="Select adoption status"
               options={statusOptions}
             />
             <SelectField
@@ -432,7 +432,7 @@ export default function AddCatForm({
                   <FormControl>
                     <textarea
                       {...field}
-                      placeholder="Lorem Ipsum"
+                      placeholder="Describe the cat's personality (e.g. shy but sweet, loves belly rubs)"
                       rows={3}
                       className={cn(
                         fieldControlClass,

@@ -74,7 +74,7 @@ export default function ChangePasswordForm({
               <FormControl>
                 <Input
                   type="password"
-                  placeholder="Lorem Ipsum"
+                  placeholder="Enter your current password"
                   className={inputClass}
                   {...field}
                 />
@@ -95,7 +95,7 @@ export default function ChangePasswordForm({
               <FormControl>
                 <Input
                   type="password"
-                  placeholder="Lorem Ipsum"
+                  placeholder="Enter a new password"
                   className={inputClass}
                   {...field}
                 />
@@ -116,7 +116,7 @@ export default function ChangePasswordForm({
               <FormControl>
                 <Input
                   type="password"
-                  placeholder="Lorem Ipsum"
+                  placeholder="Re-enter your new password"
                   className={inputClass}
                   {...field}
                 />

@@ -6,9 +6,11 @@ describe("vitamin info", () => {
   it("matches API values regardless of separators", () => {
     expect(getVitaminInfo("LCVit").label).toBe("LC-Vit");
     expect(getVitaminInfo("lc_vit").label).toBe("LC-Vit");
-    expect(getVitaminInfo("Nematocide").description).not.toMatch(
-      /No description/,
-    );
+    expect(getVitaminInfo("Nematocide").description).toMatch(/dewormer/);
+  });
+
+  it("falls back to a readable label for unknown vitamins", () => {
+    expect(getVitaminInfo("Anti_Flea").label).toBe("Anti Flea");
   });
 
   it("summarizes a comma-separated list", () => {

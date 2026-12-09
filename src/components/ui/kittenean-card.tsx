@@ -1,16 +1,15 @@
 "use client";
 
 import { cloneElement, useState } from "react";
-import type * as React from "react";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { MALE_SVG, FEMALE_SVG, COLOR_MAP } from "@/lib/kittenean-card-config";
-import { formatEnumLabel } from "@/lib/format-label";
-import { CatDetailsModal } from "@/components/ui/cat-details-modal";
 import {
   formatVitaminSummary,
   getVitaminInfo,
   toVitaminList,
+  type VitaminInfo,
 } from "@/lib/vitamin-info";
+import { formatEnumLabel } from "@/lib/format-label";
 import { formatCatStatus } from "@/lib/cat-status-display";
 import { Popover as PopoverPrimitive } from "radix-ui";
 import {
@@ -34,20 +33,16 @@ export type KitteneanProps = {
   svgColor: "white" | "darkbrown" | "lightbrown" | "orange" | "black" | "gray"; // Single color only
   onEdit?: () => void;
   onDelete?: () => void;
-  /** Opens the full details view when the card is clicked. */
-  onView?: () => void;
 };
 
-const getMedicineDescriptions = (medicineString: string | null) => {
+const getMedicineDescriptions = (
+  medicineString: string | null,
+): VitaminInfo[] => {
   const vitamins = toVitaminList(medicineString);
   if (vitamins.length === 0) {
-    return [{ label: "None", description: "No medicine assigned." }];
+    return [{ label: "No medicine", description: "assigned yet." }];
   }
   return vitamins.map((vitamin) => getVitaminInfo(vitamin));
-};
-
-const stopPropagation = (event: React.SyntheticEvent) => {
-  event.stopPropagation();
 };
 
 const responsiveClamp = (min: number, max: number) =>
@@ -68,12 +63,9 @@ function KitteneanCard({
   svgColor,
   onEdit,
   onDelete,
-  onView,
 }: KitteneanProps) {
   const [medicineIsOpen, setMedicineIsOpen] = useState(false);
   const [actionsIsOpen, setActionsIsOpen] = useState(false);
-  const [detailsIsOpen, setDetailsIsOpen] = useState(false);
-  const handleView = onView ?? (() => setDetailsIsOpen(true));
   const displayStatus = formatCatStatus(status);
   const genderIcon =
     gender === "male"
@@ -90,24 +82,12 @@ function KitteneanCard({
           },
         });
   return (
-    <>
     <Card
-      className={`flex self-stretch bg-cateneo-white border-[2px] rounded-[17.41px] relative pt-[22.29px] pb-[17.5px] border-[#83491B] max-[640px]:min-h-0! max-[640px]:!w-[calc(100vw-2rem)] max-[640px]:max-w-[360px] cursor-pointer transition-shadow hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cateneo-orange/40`}
+      className="flex self-stretch bg-cateneo-white border-[2px] rounded-[17.41px] relative pt-[22.29px] pb-[17.5px] border-[#83491B] max-[640px]:min-h-0! max-[640px]:!w-[calc(100vw-2rem)] max-[640px]:max-w-[360px]"
       style={{
         width: responsiveClamp(282, 297.36),
         minHeight: responsiveClamp(350.75, 569),
       }}
-      onClick={handleView}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget) return;
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          handleView();
-        }
-      }}
-      role="button"
-      tabIndex={0}
-      aria-label={`View details for ${name}`}
     >
       {(onEdit || onDelete) && (
         <Popover open={actionsIsOpen} onOpenChange={setActionsIsOpen}>
@@ -116,8 +96,6 @@ function KitteneanCard({
               type="button"
               className="absolute top-4 right-4 p-2 rounded-full hover:bg-cateneo-lightbrown/10 transition-colors z-10"
               aria-label="Open card actions"
-              onClick={stopPropagation}
-              onKeyDown={stopPropagation}
             >
               <svg
                 width="20"
@@ -134,7 +112,6 @@ function KitteneanCard({
           </PopoverTrigger>
           <PopoverContent
             align="end"
-          onClick={stopPropagation}
             sideOffset={8}
             className="w-[190px] rounded-[24px] border-2 border-[#83491B] bg-[#e8e4d8] p-3 font-gaegu text-[#83491B]"
           >
@@ -403,12 +380,7 @@ function KitteneanCard({
             </p>
             <Popover open={medicineIsOpen} onOpenChange={setMedicineIsOpen}>
               <PopoverTrigger asChild>
-                <button
-                  type="button"
-                  aria-label="Show medicine details"
-                  onClick={stopPropagation}
-                  onKeyDown={stopPropagation}
-                >
+                <button type="button" aria-label="Show medicine details">
                   <svg
                     style={{
                       width: responsiveClamp(10.36, 16),
@@ -432,8 +404,7 @@ function KitteneanCard({
                 align="start"
                 alignOffset={-12}
                 sideOffset={8}
-                className="bg-cateneo-lightbrown flex flex-col gap-2"
-                onClick={stopPropagation}
+                className="bg-cateneo-lightbrown flex flex-col gap-3"
                 style={{ width: responsiveClamp(172, 207) }}
               >
                 <PopoverPrimitive.Arrow
@@ -448,7 +419,9 @@ function KitteneanCard({
                     className="font-gaegu text-cateneo-white leading-tight"
                     style={{ fontSize: responsiveClamp(13.5, 16) }}
                   >
-                    <span className="font-bold">{info.label}:</span>{" "}
+                    <span className="underline underline-offset-2">
+                      {info.label}
+                    </span>{" "}
                     {info.description}
                   </p>
                 ))}
@@ -535,25 +508,6 @@ function KitteneanCard({
         />
       </svg>
     </Card>
-    {detailsIsOpen ? (
-      <CatDetailsModal
-        cat={{
-          name,
-          imageUrl,
-          sex: gender,
-          location: residence,
-          colors: color,
-          healthStatus,
-          vitamins: medicine,
-          personality,
-          parents: parent,
-          dateOfBirth,
-          status,
-        }}
-        onClose={() => setDetailsIsOpen(false)}
-      />
-    ) : null}
-    </>
   );
 }
 

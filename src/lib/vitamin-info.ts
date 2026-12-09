@@ -11,7 +11,8 @@ const normalizeKey = (value: string) =>
   value.trim().toLowerCase().replace(/[-_\s]/g, "");
 
 // Keys are normalized (lowercase, no separators) so "LCVit" from the API,
-// "LC-Vit" and "lc_vit" all resolve to the same entry.
+// "LC-Vit" and "lc_vit" all resolve to the same entry. Label + description
+// together must read exactly like the info boxes in the Figma design.
 const VITAMIN_DICTIONARY: Record<string, VitaminInfo> = {
   nematocide: {
     label: "Nematocide",
@@ -23,10 +24,10 @@ const VITAMIN_DICTIONARY: Record<string, VitaminInfo> = {
     description:
       "(or LC-Vit Plus) for cats is a popular, over-the-counter multivitamin syrup designed to boost immunity, increase appetite, and treat vitamin deficiencies during stress or illness.",
   },
-  nutriplusgel: {
-    label: "Nutri-Plus Gel",
+  antirabies: {
+    label: "Anti-rabies",
     description:
-      "is a fast-acting energy supplement and nutritional support for growing, active, or recovering cats.",
+      "treatment includes vaccines and immunoglobulins that induce antibodies to neutralize the rabies virus, highly effective if administered promptly after exposure.",
   },
 };
 

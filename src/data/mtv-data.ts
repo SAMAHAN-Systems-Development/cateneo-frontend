@@ -180,7 +180,7 @@ export const mtvTeamMembers: MtvTeamMember[] = [
     id: "ellyanna-du",
     name: "Ellyanna Du",
     position: "DevOps Engineer",
-    imageUrl: mtvPlaceholderImageUrl,
+    imageUrl: "/dev-images/Yunny.jpg",
     section: "devops",
   },
   {

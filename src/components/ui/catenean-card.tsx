@@ -45,6 +45,8 @@ const getMedicineDescriptions = (medicineString: string | null): string[] => {
 const responsiveClamp = (min: number, max: number) =>
   `clamp(${min}px, calc(${min}px + ${max - min} * ((100vw - 640px) / 384)), ${max}px)`;
 
+const CATENEAN_MIN_HEIGHT = responsiveClamp(290, 482);
+
 function CateneanCard({
   imageUrl,
   sex,
@@ -78,10 +80,10 @@ function CateneanCard({
 
   return (
     <Card
-      className="flex bg-cateneo-white border-[2px] rounded-[17.41px] relative pt-[22.29px] pb-[17.5px] border-[#83491B] max-[640px]:!w-[calc(100vw-2rem)] max-[640px]:max-w-[360px] max-[640px]:max-h-[175.5px]"
+      className="flex self-stretch bg-cateneo-white border-[2px] rounded-[17.41px] relative pt-[22.29px] pb-[17.5px] border-[#83491B] max-[640px]:!w-[calc(100vw-2rem)] max-[640px]:max-w-[360px] max-[640px]:!min-h-0 max-[640px]:max-h-[175.5px]"
       style={{
         width: responsiveClamp(282, 297.36),
-        height: responsiveClamp(290, 482),
+        minHeight: CATENEAN_MIN_HEIGHT,
       }}
     >
       {/* ── Actions popover ── */}

@@ -89,7 +89,7 @@ function KitteneanCard({
         });
   return (
     <Card
-      className="flex bg-cateneo-white border-[2px] rounded-[17.41px] relative pt-[22.29px] pb-[17.5px] border-[#83491B] max-[640px]:min-h-0!"
+      className="flex self-stretch bg-cateneo-white border-[2px] rounded-[17.41px] relative pt-[22.29px] pb-[17.5px] border-[#83491B] max-[640px]:min-h-0! max-[640px]:!w-[calc(100vw-2rem)] max-[640px]:max-w-[360px]"
       style={{
         width: responsiveClamp(282, 297.36),
         minHeight: responsiveClamp(350.75, 569),
@@ -445,7 +445,7 @@ function KitteneanCard({
               Status:
             </p>
             <p
-              className="min-w-0 flex-1 text-[21.79px] text-cateneo-darkbrown leading-none break-words"
+              className="min-w-0 flex-1 text-[21.79px] text-cateneo-darkbrown leading-none line-clamp-1"
               style={{ fontSize: responsiveClamp(13.5, 21.79) }}
               title={displayStatus}
             >

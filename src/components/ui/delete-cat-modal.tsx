@@ -1,12 +1,13 @@
 "use client";
 
 import React from "react";
+import { ErrorMessage } from "@/components/ui/error-message";
 import { RoundedButton } from "@/components/ui/rounded-button";
 import { cn } from "@/lib/utils";
 
 export type DeleteCatModalProps = {
   catName?: string;
-  onConfirm?: () => void;
+  onConfirm?: () => void | Promise<void>;
   onCancel?: () => void;
   className?: string;
 };
@@ -17,6 +18,28 @@ export function DeleteCatModal({
   onCancel = () => {},
   className,
 }: DeleteCatModalProps) {
+  const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+  const [isPending, setIsPending] = React.useState(false);
+
+  const handleConfirm = async () => {
+    if (isPending) return;
+
+    setErrorMessage(null);
+    setIsPending(true);
+
+    try {
+      await onConfirm();
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error && error.message.trim()
+          ? error.message
+          : "Failed to delete cat. Please try again.",
+      );
+    } finally {
+      setIsPending(false);
+    }
+  };
+
   return (
     <div
       className={cn(
@@ -26,9 +49,12 @@ export function DeleteCatModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Delete ${catName}`}
-      onClick={onCancel}
+      aria-busy={isPending}
+      onClick={() => {
+        if (!isPending) onCancel();
+      }}
       onKeyDown={(e) => {
-        if (e.key === "Escape") onCancel();
+        if (e.key === "Escape" && !isPending) onCancel();
       }}
       tabIndex={-1}
     >
@@ -44,19 +70,23 @@ export function DeleteCatModal({
           {catName}?
         </p>
 
+        <ErrorMessage message={errorMessage} className="mt-4" />
+
         <div className="mt-5 flex items-center justify-center gap-6 sm:gap-10">
           <RoundedButton
             type="button"
-            onClick={onConfirm}
+            onClick={handleConfirm}
+            disabled={isPending}
             variant="default"
             className="bg-success-five text-cateneo-white hover:bg-success-four focus-visible:ring-success-three"
           >
-            Confirm
+            {isPending ? "Deleting..." : "Confirm"}
           </RoundedButton>
 
           <RoundedButton
             type="button"
             onClick={onCancel}
+            disabled={isPending}
             variant="default"
             className="bg-[#83271B] text-cateneo-white hover:bg-[#A33A2B] focus-visible:ring-cateneo-darkbrown"
           >

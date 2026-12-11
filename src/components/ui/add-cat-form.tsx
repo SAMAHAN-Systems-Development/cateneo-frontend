@@ -433,7 +433,7 @@ export default function AddCatForm({
                   <FormControl>
                     <textarea
                       {...field}
-                      placeholder="Lorem Ipsum"
+                      placeholder="Describe the cat's personality (e.g. shy but sweet, loves belly rubs)"
                       rows={3}
                       className={cn(
                         fieldControlClass,

@@ -309,7 +309,7 @@ export default function AddCatForm({
               form={form}
               name="adoptionStatus"
               label="Adoption Status"
-              placeholder="Lorem Ipsum"
+              placeholder="Select adoption status"
               options={statusOptions}
             />
             <SelectField

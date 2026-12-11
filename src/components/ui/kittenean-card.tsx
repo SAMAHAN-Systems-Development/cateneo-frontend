@@ -3,6 +3,12 @@
 import { cloneElement, useState } from "react";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { MALE_SVG, FEMALE_SVG, COLOR_MAP } from "@/lib/kittenean-card-config";
+import {
+  formatVitaminSummary,
+  getVitaminInfo,
+  toVitaminList,
+  type VitaminInfo,
+} from "@/lib/vitamin-info";
 import { formatEnumLabel } from "@/lib/format-label";
 import { formatCatStatus } from "@/lib/cat-status-display";
 import { Popover as PopoverPrimitive } from "radix-ui";
@@ -29,27 +35,14 @@ export type KitteneanProps = {
   onDelete?: () => void;
 };
 
-// Vitamin lookup dictionary for the popover descriptions
-const VITAMIN_DICTIONARY: Record<string, string> = {
-  "LC-Vit":
-    "LC-Vit (or LC-Vit Plus) for cats is a popular, over-the-counter multivitamin syrup designed to boost immunity, increase appetite, and treat vitamin deficiencies during stress or illness.",
-  "Nutri-Plus Gel":
-    "Nutri-Plus Gel is a fast-acting energy supplement and nutritional support for growing, active, or recovering cats.",
-  // Add any other specific vitamins QA expects here
-};
-
-const getMedicineDescriptions = (medicineString: string | null): string[] => {
-  if (!medicineString) return ["No medicine assigned."];
-
-  const matches: string[] = [];
-  Object.entries(VITAMIN_DICTIONARY).forEach(([key, description]) => {
-    if (medicineString.toLowerCase().includes(key.toLowerCase())) {
-      matches.push(description);
-    }
-  });
-
-  // Fallback to displaying the raw string if no dictionary keys match
-  return matches.length > 0 ? matches : [medicineString];
+const getMedicineDescriptions = (
+  medicineString: string | null,
+): VitaminInfo[] => {
+  const vitamins = toVitaminList(medicineString);
+  if (vitamins.length === 0) {
+    return [{ label: "No medicine", description: "assigned yet." }];
+  }
+  return vitamins.map((vitamin) => getVitaminInfo(vitamin));
 };
 
 const responsiveClamp = (min: number, max: number) =>
@@ -383,11 +376,11 @@ function KitteneanCard({
               className="text-[21.79px] text-cateneo-darkbrown truncate max-w-[220px]"
               style={{ fontSize: responsiveClamp(13.5, 21.79) }}
             >
-              {medicine ?? "💊 N/A"}
+              {formatVitaminSummary(medicine) ?? "None"}
             </p>
             <Popover open={medicineIsOpen} onOpenChange={setMedicineIsOpen}>
               <PopoverTrigger asChild>
-                <button>
+                <button type="button" aria-label="Show medicine details">
                   <svg
                     style={{
                       width: responsiveClamp(10.36, 16),
@@ -411,7 +404,7 @@ function KitteneanCard({
                 align="start"
                 alignOffset={-12}
                 sideOffset={8}
-                className="bg-cateneo-lightbrown flex flex-col gap-2"
+                className="bg-cateneo-lightbrown flex flex-col gap-3"
                 style={{ width: responsiveClamp(172, 207) }}
               >
                 <PopoverPrimitive.Arrow
@@ -420,13 +413,16 @@ function KitteneanCard({
                   fill="#BF7900"
                   style={{ strokeWidth: 1 }}
                 />
-                {getMedicineDescriptions(medicine).map((desc, idx) => (
+                {getMedicineDescriptions(medicine).map((info) => (
                   <p
-                    key={idx}
+                    key={info.label}
                     className="font-gaegu text-cateneo-white leading-tight"
                     style={{ fontSize: responsiveClamp(13.5, 16) }}
                   >
-                    {desc}
+                    <span className="underline underline-offset-2">
+                      {info.label}
+                    </span>{" "}
+                    {info.description}
                   </p>
                 ))}
               </PopoverContent>

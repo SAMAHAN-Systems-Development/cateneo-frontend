@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const DonationSection = () => {
   return (
-    <section className="min-h-screen w-full bg-cateneo-white flex items-center justify-center">
+    <section className="w-full bg-cateneo-white flex items-center justify-center py-6 md:min-h-screen md:py-0">
       <div className="px-4 md:px-16 md:gap-20 flex flex-col md:flex-row items-center">
         {/* cat icon */}
         <div className="relative shrink-0 w-[150px] h-[150px] md:w-[250px] md:h-[250px]">

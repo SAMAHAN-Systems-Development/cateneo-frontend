@@ -27,9 +27,9 @@ const pillars = [
 
 const PillarsOfCateneoSection = () => {
   return (
-    <section className="w-full bg-cateneo-white px-0 py-12 md:py-16">
+    <section className="w-full bg-cateneo-white px-0 py-6 md:py-16">
       <div className="mx-auto w-full">
-        <h2 className="mb-100 text-center font-playpen text-4xl font-bold text-cateneo-darkbrown md:mb-24 md:text-6xl">
+        <h2 className="mb-6 text-center font-playpen text-4xl font-bold text-cateneo-darkbrown md:mb-24 md:text-6xl">
           Pillars of Cateneo
         </h2>
 

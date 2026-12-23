@@ -4,6 +4,7 @@ import { type loginFormData } from "@/schemas/login-form-schema";
 import { MdMailOutline } from "react-icons/md";
 import { GoLock } from "react-icons/go";
 import { Input } from "@/components/ui/input";
+import Image from "next/image";
 
 interface LoginFormProps {
   form: UseFormReturn<loginFormData>;
@@ -20,6 +21,13 @@ const LoginForm = ({ form, onSubmit, errorMessage }: LoginFormProps) => {
   return (
     <div className="w-full">
       <div className="w-full max-w-md bg-amber-50 border-2 sm:border-3 md:border-4 border-cateneo-darkbrown rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-lg">
+        <Image
+          src="/cat-box.png"
+          alt=""
+          width={607}
+          height={473}
+          className="mx-auto mb-4 h-auto w-32 sm:w-40 lg:hidden"
+        />
         <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-cateneo-darkbrown text-center mb-6 sm:mb-8 font-playpen">
           Welcome back!
         </h1>
@@ -70,7 +78,7 @@ const LoginForm = ({ form, onSubmit, errorMessage }: LoginFormProps) => {
             )}
           </div>
 
-          <div className="text-right">
+          <div className="text-left lg:text-right">
             <Link
               href="/forgot-password"
               className="rounded-sm text-sm text-cateneo-darkbrown underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cateneo-darkbrown sm:text-base"
